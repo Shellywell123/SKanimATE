@@ -1,0 +1,6 @@
+{
+  "name": "Interactive 3D Skateboard Viewer",
+  "description": "A React application that renders a 3D skateboard model using HTML5 Canvas. Users can rotate and zoom the model to view it from different angles. Geometry is generated based on Python logic translated to TypeScript.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
