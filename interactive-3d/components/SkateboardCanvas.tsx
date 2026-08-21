@@ -20,6 +20,7 @@ interface SkateboardCanvasProps {
   thetaH: number;        // Ollie/Nollie height phase (radians)
   thetaR: number;        // Ollie/Nollie rotation component (radians)
   nVal: number;          // Cruise motion parameter
+  autoCenterBoard?: boolean; // Motion tracking toggle
 }
 
 const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
@@ -37,6 +38,7 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
   thetaH,
   thetaR,
   nVal,
+  autoCenterBoard = true,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -105,19 +107,69 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
         canvas.height = height;
     }
     
-    ctx.fillStyle = '#374151'; // bg-gray-700
+    // Clear canvas and fill blue background (#0071f38c)
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0071f38c';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Ground Lines
-    const groundLevelZ = -2; // Slightly below the default wheel radius position to avoid z-fighting if board is flat.
-    const groundLineWidth = 60; // How wide the ground lines spread on X
-    const numGroundLines = 40; // Number of lines on each side of Y=0
-    
-    const projectedGroundLines: {p1: {x:number, y:number}, p2: {x:number,y:number}, color: string, depth: number}[] = [];
+    // 1. Calculate board screen centroid for dynamic auto-centering (Motion Tracking)
+    let centerOffsetX = 0;
+    let centerOffsetY = 0;
 
+    if (autoCenterBoard) {
+      let sumX = 0;
+      let sumY = 0;
+      let pointCount = 0;
+
+      parts.forEach(part => {
+        part.grids.forEach(grid => {
+          grid.forEach(row => {
+            row.forEach(rawPoint => {
+              const p = processPoint(rawPoint, canvas.width, canvas.height);
+              sumX += p.x;
+              sumY += p.y;
+              pointCount++;
+            });
+          });
+        });
+      });
+
+      const boardCenterX = pointCount > 0 ? sumX / pointCount : canvas.width / 2;
+      const boardCenterY = pointCount > 0 ? sumY / pointCount : canvas.height / 2;
+
+      centerOffsetX = (canvas.width / 2) - boardCenterX;
+      centerOffsetY = (canvas.height / 2) - boardCenterY;
+    }
+
+    // Ground & Road Lines (Dark Grey Lines)
+    const groundLevelZ = -2; // Slightly below wheel radius to prevent clipping
+    const groundLineWidth = 80;
+    const numGroundLines = 50;
+    
+    const projectedGroundLines: {p1: {x:number, y:number}, p2: {x:number,y:number}, color: string, depth: number, width?: number}[] = [];
+
+    // Longitudinal road lines (parallel to movement axis)
+    const laneOffsets = [-20, -10, 0, 10, 20];
+    laneOffsets.forEach(xOffset => {
+      const p1_model = { x: xOffset, y: -numGroundLines * 2.5 - nVal, z: groundLevelZ };
+      const p2_model = { x: xOffset, y: numGroundLines * 2.5 - nVal, z: groundLevelZ };
+
+      const p1_view = transformViewOnly(p1_model, canvas.width, canvas.height);
+      const p2_view = transformViewOnly(p2_model, canvas.width, canvas.height);
+
+      projectedGroundLines.push({
+        p1: { x: p1_view.x + centerOffsetX, y: p1_view.y + centerOffsetY },
+        p2: { x: p2_view.x + centerOffsetX, y: p2_view.y + centerOffsetY },
+        color: xOffset === 0 ? '#111827' : '#374151',
+        depth: (p1_view.depth + p2_view.depth) / 2,
+        width: xOffset === 0 ? 2 : 1
+      });
+    });
+
+    // Transverse road grid lines
     for (let i = -numGroundLines; i <= numGroundLines; i++) {
-        const yBase = i * 2; // Spacing of lines
-        const yPos = yBase - nVal; // Ground moves opposite to nVal (board's cruise motion)
+        const yBase = i * 2.5;
+        const yPos = yBase - nVal; // Ground moves opposite to cruise motion
 
         const p1_model = { x: -groundLineWidth / 2, y: yPos, z: groundLevelZ };
         const p2_model = { x:  groundLineWidth / 2, y: yPos, z: groundLevelZ };
@@ -125,16 +177,18 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
         const p1_view = transformViewOnly(p1_model, canvas.width, canvas.height);
         const p2_view = transformViewOnly(p2_model, canvas.width, canvas.height);
         
-        let color = 'dimgray'; // #696969
-        if (i % 2 === 0) { // Alternating stripes
-             color = (i/2) % 2 === 0 ? '#A9A9A9' : '#808080'; // darkgray or gray
+        let color = '#4b5563'; // Dark grey road line
+        if (i % 4 === 0) {
+          color = '#1f2937'; // Major road line
+        } else if (i % 2 === 0) {
+          color = '#374151'; // Dark grey
         }
 
         projectedGroundLines.push({
-            p1: p1_view,
-            p2: p2_view,
+            p1: { x: p1_view.x + centerOffsetX, y: p1_view.y + centerOffsetY },
+            p2: { x: p2_view.x + centerOffsetX, y: p2_view.y + centerOffsetY },
             color: color,
-            depth: (p1_view.depth + p2_view.depth) / 2 // Average depth for sorting
+            depth: (p1_view.depth + p2_view.depth) / 2
         });
     }
     
@@ -145,10 +199,9 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
         ctx.moveTo(line.p1.x, line.p1.y);
         ctx.lineTo(line.p2.x, line.p2.y);
         ctx.strokeStyle = line.color;
-        ctx.lineWidth = Math.max(1, zoom * 0.2); // Make lines thicker with zoom
+        ctx.lineWidth = Math.max(1, zoom * (line.width ? line.width * 0.15 : 0.15));
         ctx.stroke();
     });
-
 
     // Skateboard Parts
     const allProjectedPolygons: { points: { x: number; y: number }[]; avgDepth: number; color: string, wireframe?: boolean }[] = [];
@@ -171,7 +224,10 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
             
             const avgDepth = (p1_processed.depth + p2_processed.depth + p3_processed.depth + p4_processed.depth) / 4;
             allProjectedPolygons.push({
-              points: [p1_processed, p2_processed, p3_processed, p4_processed].map(p => ({x: p.x, y: p.y})),
+              points: [p1_processed, p2_processed, p3_processed, p4_processed].map(p => ({
+                x: p.x + centerOffsetX,
+                y: p.y + centerOffsetY
+              })),
               avgDepth,
               color: part.color,
               wireframe: part.wireframe
@@ -198,10 +254,6 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
       } else {
         ctx.fillStyle = poly.color;
         ctx.fill();
-        // Optional: add a subtle border to filled shapes for better definition
-        // ctx.strokeStyle = 'rgba(0,0,0,0.2)'; 
-        // ctx.lineWidth = 0.5;
-        // ctx.stroke();
       }
     });
 
@@ -209,7 +261,13 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
     const projectedBolts: { x: number; y: number; depth: number; color: string; radius: number }[] = [];
     bolts.forEach(bolt => {
       const processed = processPoint(bolt.center, canvas.width, canvas.height);
-      projectedBolts.push({ ...processed, color: bolt.color, radius: bolt.radius * zoom * 0.2 });
+      projectedBolts.push({
+        ...processed,
+        x: processed.x + centerOffsetX,
+        y: processed.y + centerOffsetY,
+        color: bolt.color,
+        radius: bolt.radius * zoom * 0.2
+      });
     });
 
     projectedBolts.sort((a,b) => a.depth - b.depth);

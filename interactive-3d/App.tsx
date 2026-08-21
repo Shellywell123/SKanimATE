@@ -15,7 +15,7 @@ const App: React.FC = () => {
   const [viewRotationY, setViewRotationY] = useState<number>(-15);
   const [viewRotationZ, setViewRotationZ] = useState<number>(-40);
   const [zoom, setZoom] = useState<number>(10);
-  const [translationZ, setTranslationZ] = useState<number>(0);
+  const [translationZ, setTranslationZ] = useState<number>(-150);
 
   // Animation Parameters (can be manually controlled or driven by predefined tricks)
   const [currentAnimationType, setCurrentAnimationType] = useState<AnimationType>('none');
@@ -35,7 +35,8 @@ const App: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [animationSpeed, setAnimationSpeed] = useState<number>(30); // FPS for animation playback
   const [loopAnimation, setLoopAnimation] = useState<boolean>(true);
-  
+  const [autoCenterBoard, setAutoCenterBoard] = useState<boolean>(true);
+
   const requestRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
 
@@ -94,7 +95,7 @@ const App: React.FC = () => {
     setCurrentThetaR(params.thetaR);
     setCurrentAnimationType(type);
   };
-  
+
   // Animation Loop
   const animate = useCallback((time: number) => {
     if (lastTimeRef.current === undefined) {
@@ -116,7 +117,7 @@ const App: React.FC = () => {
             nextFrame = 0;
           } else {
             setIsPlaying(false);
-            return selectedTrickData.totalFrames -1; // Stay on last frame
+            return selectedTrickData.totalFrames - 1; // Stay on last frame
           }
         }
         const frameParams = selectedTrickData.frames[nextFrame];
@@ -127,7 +128,7 @@ const App: React.FC = () => {
       });
     }
     if (isPlaying) {
-       requestRef.current = requestAnimationFrame(animate);
+      requestRef.current = requestAnimationFrame(animate);
     }
   }, [isPlaying, animationSpeed, loopAnimation, selectedTrickData]);
 
@@ -193,7 +194,7 @@ const App: React.FC = () => {
     setCurrentThetaH(0);
     setCurrentThetaR(0);
   };
-  
+
   const toRadians = (degrees: number) => degrees * (Math.PI / 180);
   const isManualControl = selectedTrickName === "Manual Control";
 
@@ -204,33 +205,36 @@ const App: React.FC = () => {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <main className="flex-1 relative bg-gray-700">
-          <SkateboardCanvas
-            parts={allParts}
-            bolts={boltParts}
-            viewRotationX={toRadians(viewRotationX)}
-            viewRotationY={toRadians(viewRotationY)}
-            viewRotationZ={toRadians(viewRotationZ)}
-            zoom={zoom}
-            translationZ={translationZ}
-            animationType={currentAnimationType}
-            dThetaX={toRadians(currentDThetaX)}
-            dThetaY={toRadians(currentDThetaY)}
-            dThetaZ={toRadians(currentDThetaZ)}
-            thetaH={toRadians(currentThetaH)}
-            thetaR={toRadians(currentThetaR)}
-            nVal={nVal}
-          />
+        <main className="flex-1 relative flex items-center justify-center p-4" style={{ backgroundColor: '#0071f38c' }}>
+          <div className="w-full h-full max-w-[85vh] max-h-[85vh] aspect-square relative shadow-2xl rounded-2xl overflow-hidden border border-white/20">
+            <SkateboardCanvas
+              parts={allParts}
+              bolts={boltParts}
+              viewRotationX={toRadians(viewRotationX)}
+              viewRotationY={toRadians(viewRotationY)}
+              viewRotationZ={toRadians(viewRotationZ)}
+              zoom={zoom}
+              translationZ={translationZ}
+              animationType={currentAnimationType}
+              dThetaX={toRadians(currentDThetaX)}
+              dThetaY={toRadians(currentDThetaY)}
+              dThetaZ={toRadians(currentDThetaZ)}
+              thetaH={toRadians(currentThetaH)}
+              thetaR={toRadians(currentThetaR)}
+              nVal={nVal}
+              autoCenterBoard={autoCenterBoard}
+            />
+          </div>
         </main>
 
         <aside className="w-96 bg-gray-800 p-6 space-y-3 overflow-y-auto shadow-md">
           <h2 className="text-lg font-semibold text-sky-400 border-b border-gray-700 pb-2">View Controls</h2>
           {/* View Sliders: X, Y, Z, Zoom, Vertical Position */}
-          <div><label htmlFor="viewRotationX" className="block text-sm font-medium text-gray-300 mb-1">View X: {viewRotationX.toFixed(0)}°</label><input type="range" id="viewRotationX" min="-180" max="180" value={viewRotationX} onChange={(e) => setViewRotationX(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation X"/></div>
-          <div><label htmlFor="viewRotationY" className="block text-sm font-medium text-gray-300 mb-1">View Y: {viewRotationY.toFixed(0)}°</label><input type="range" id="viewRotationY" min="-180" max="180" value={viewRotationY} onChange={(e) => setViewRotationY(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation Y"/></div>
-          <div><label htmlFor="viewRotationZ" className="block text-sm font-medium text-gray-300 mb-1">View Z: {viewRotationZ.toFixed(0)}°</label><input type="range" id="viewRotationZ" min="-180" max="180" value={viewRotationZ} onChange={(e) => setViewRotationZ(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation Z"/></div>
-          <div><label htmlFor="zoom" className="block text-sm font-medium text-gray-300 mb-1">Zoom: {zoom.toFixed(1)}x</label><input type="range" id="zoom" min="1" max="30" step="0.5" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Zoom"/></div>
-          <div><label htmlFor="translationZ" className="block text-sm font-medium text-gray-300 mb-1">Vertical Pos: {translationZ.toFixed(0)}</label><input type="range" id="translationZ" min="-150" max="150" step="1" value={translationZ} onChange={(e) => setTranslationZ(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Vertical Position"/></div>
+          <div><label htmlFor="viewRotationX" className="block text-sm font-medium text-gray-300 mb-1">View X: {viewRotationX.toFixed(0)}°</label><input type="range" id="viewRotationX" min="-180" max="180" value={viewRotationX} onChange={(e) => setViewRotationX(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation X" /></div>
+          <div><label htmlFor="viewRotationY" className="block text-sm font-medium text-gray-300 mb-1">View Y: {viewRotationY.toFixed(0)}°</label><input type="range" id="viewRotationY" min="-180" max="180" value={viewRotationY} onChange={(e) => setViewRotationY(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation Y" /></div>
+          <div><label htmlFor="viewRotationZ" className="block text-sm font-medium text-gray-300 mb-1">View Z: {viewRotationZ.toFixed(0)}°</label><input type="range" id="viewRotationZ" min="-180" max="180" value={viewRotationZ} onChange={(e) => setViewRotationZ(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="View Rotation Z" /></div>
+          <div><label htmlFor="zoom" className="block text-sm font-medium text-gray-300 mb-1">Zoom: {zoom.toFixed(1)}x</label><input type="range" id="zoom" min="1" max="30" step="0.5" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Zoom" /></div>
+          <div><label htmlFor="translationZ" className="block text-sm font-medium text-gray-300 mb-1">Vertical Pos: {translationZ.toFixed(0)}</label><input type="range" id="translationZ" min="-150" max="150" step="1" value={translationZ} onChange={(e) => setTranslationZ(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Vertical Position" /></div>
 
           <h2 className="text-lg font-semibold text-teal-400 border-b border-gray-700 pb-2 pt-2 flex items-center justify-between">
             <span>Animation Controls</span>
@@ -292,15 +296,21 @@ const App: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button onClick={() => setIsPlaying(!isPlaying)} disabled={selectedTrickName === "Manual Control"} className={`w-full px-3 py-1.5 text-sm font-semibold rounded-md shadow-sm transition ${selectedTrickName === "Manual Control" ? 'bg-gray-500 cursor-not-allowed' : isPlaying ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-green-500 hover:bg-green-600'} text-white`}>{isPlaying ? 'Pause' : 'Play'}</button>
-            <button onClick={() => { setIsPlaying(false); setCurrentFrame(0); if(selectedTrickData) { updateAnimationParameters(selectedTrickData.frames[0], selectedTrickData.baseAnimationType);}}} disabled={selectedTrickName === "Manual Control"} className={`w-full px-3 py-1.5 text-sm font-semibold rounded-md shadow-sm transition ${selectedTrickName === "Manual Control" ? 'bg-gray-500 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white`}>Stop</button>
+            <button onClick={() => { setIsPlaying(false); setCurrentFrame(0); if (selectedTrickData) { updateAnimationParameters(selectedTrickData.frames[0], selectedTrickData.baseAnimationType); } }} disabled={selectedTrickName === "Manual Control"} className={`w-full px-3 py-1.5 text-sm font-semibold rounded-md shadow-sm transition ${selectedTrickName === "Manual Control" ? 'bg-gray-500 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white`}>Stop</button>
           </div>
-           <div className="flex items-center space-x-2 pt-1">
-            <input type="checkbox" id="loopAnimation" checked={loopAnimation} onChange={(e) => setLoopAnimation(e.target.checked)} className="h-4 w-4 text-teal-600 border-gray-500 rounded focus:ring-teal-500 accent-teal-500" />
-            <label htmlFor="loopAnimation" className="text-sm font-medium text-gray-300">Loop Animation</label>
+          <div className="flex items-center justify-between pt-1 text-sm font-medium text-gray-300">
+            <div className="flex items-center space-x-2">
+              <input type="checkbox" id="loopAnimation" checked={loopAnimation} onChange={(e) => setLoopAnimation(e.target.checked)} className="h-4 w-4 text-teal-600 border-gray-500 rounded focus:ring-teal-500 accent-teal-500" />
+              <label htmlFor="loopAnimation">Loop</label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input type="checkbox" id="autoCenterBoard" checked={autoCenterBoard} onChange={(e) => setAutoCenterBoard(e.target.checked)} className="h-4 w-4 text-teal-600 border-gray-500 rounded focus:ring-teal-500 accent-teal-500" />
+              <label htmlFor="autoCenterBoard">Motion Tracking</label>
+            </div>
           </div>
-           <div><label htmlFor="animationSpeed" className="block text-sm font-medium text-gray-300 mb-1">Speed: {animationSpeed} FPS</label><input type="range" id="animationSpeed" min="1" max="120" value={animationSpeed} onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-teal-500" aria-label="Animation Speed" /></div>
+          <div><label htmlFor="animationSpeed" className="block text-sm font-medium text-gray-300 mb-1">Speed: {animationSpeed} FPS</label><input type="range" id="animationSpeed" min="1" max="120" value={animationSpeed} onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-teal-500" aria-label="Animation Speed" /></div>
           {selectedTrickData && (
-             <div><label htmlFor="currentFrame" className="block text-sm font-medium text-gray-300 mb-1">Frame: {currentFrame}/{selectedTrickData.totalFrames-1}</label><input type="range" id="currentFrame" min="0" max={selectedTrickData.totalFrames-1} value={currentFrame} onChange={(e) => { if (!isPlaying) setCurrentFrame(parseFloat(e.target.value))}} className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-teal-500" aria-label="Current Frame" /></div>
+            <div><label htmlFor="currentFrame" className="block text-sm font-medium text-gray-300 mb-1">Frame: {currentFrame}/{selectedTrickData.totalFrames - 1}</label><input type="range" id="currentFrame" min="0" max={selectedTrickData.totalFrames - 1} value={currentFrame} onChange={(e) => { if (!isPlaying) setCurrentFrame(parseFloat(e.target.value)) }} className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-teal-500" aria-label="Current Frame" /></div>
           )}
 
           <h2 className="text-lg font-semibold text-pink-400 border-b border-gray-700 pb-2 pt-2">Model Parameters {isManualControl ? "(Manual)" : "(From Animation)"}</h2>
@@ -311,14 +321,14 @@ const App: React.FC = () => {
             </select>
           </div>
           {/* Parameter Sliders: dThetaX, Y, Z, ThetaH, ThetaR */}
-          <div><label htmlFor="dThetaXCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model X (dθx): {currentDThetaX.toFixed(0)}°</label><input type="range" id="dThetaXCtrl" min="-360" max="360" value={currentDThetaX} onChange={(e) => {if(isManualControl) setCurrentDThetaX(parseFloat(e.target.value))}} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
-          <div><label htmlFor="dThetaYCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model Y (dθy): {currentDThetaY.toFixed(0)}°</label><input type="range" id="dThetaYCtrl" min="-360" max="360" value={currentDThetaY} onChange={(e) => {if(isManualControl) setCurrentDThetaY(parseFloat(e.target.value))}} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
-          <div><label htmlFor="dThetaZCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model Z (dθz): {currentDThetaZ.toFixed(0)}°</label><input type="range" id="dThetaZCtrl" min="-360" max="360" value={currentDThetaZ} onChange={(e) => {if(isManualControl) setCurrentDThetaZ(parseFloat(e.target.value))}} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
-          <div><label htmlFor="thetaHCtrl" className="block text-sm font-medium text-gray-300 mb-1">Height Phase (θh): {currentThetaH.toFixed(0)}°</label><input type="range" id="thetaHCtrl" min="0" max="180" value={currentThetaH} onChange={(e) => {if(isManualControl) setCurrentThetaH(parseFloat(e.target.value))}} disabled={!isManualControl || currentAnimationType === 'none'} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${(!isManualControl || currentAnimationType === 'none') ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
-          <div><label htmlFor="thetaRCtrl" className="block text-sm font-medium text-gray-300 mb-1">Pitch (θr): {currentThetaR.toFixed(0)}°</label><input type="range" id="thetaRCtrl" min="-90" max="90" value={currentThetaR} onChange={(e) => {if(isManualControl) setCurrentThetaR(parseFloat(e.target.value))}} disabled={!isManualControl || currentAnimationType === 'none'} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${(!isManualControl || currentAnimationType === 'none') ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
-          
+          <div><label htmlFor="dThetaXCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model X (dθx): {currentDThetaX.toFixed(0)}°</label><input type="range" id="dThetaXCtrl" min="-360" max="360" value={currentDThetaX} onChange={(e) => { if (isManualControl) setCurrentDThetaX(parseFloat(e.target.value)) }} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
+          <div><label htmlFor="dThetaYCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model Y (dθy): {currentDThetaY.toFixed(0)}°</label><input type="range" id="dThetaYCtrl" min="-360" max="360" value={currentDThetaY} onChange={(e) => { if (isManualControl) setCurrentDThetaY(parseFloat(e.target.value)) }} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
+          <div><label htmlFor="dThetaZCtrl" className="block text-sm font-medium text-gray-300 mb-1">Model Z (dθz): {currentDThetaZ.toFixed(0)}°</label><input type="range" id="dThetaZCtrl" min="-360" max="360" value={currentDThetaZ} onChange={(e) => { if (isManualControl) setCurrentDThetaZ(parseFloat(e.target.value)) }} disabled={!isManualControl} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${!isManualControl ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
+          <div><label htmlFor="thetaHCtrl" className="block text-sm font-medium text-gray-300 mb-1">Height Phase (θh): {currentThetaH.toFixed(0)}°</label><input type="range" id="thetaHCtrl" min="0" max="180" value={currentThetaH} onChange={(e) => { if (isManualControl) setCurrentThetaH(parseFloat(e.target.value)) }} disabled={!isManualControl || currentAnimationType === 'none'} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${(!isManualControl || currentAnimationType === 'none') ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
+          <div><label htmlFor="thetaRCtrl" className="block text-sm font-medium text-gray-300 mb-1">Pitch (θr): {currentThetaR.toFixed(0)}°</label><input type="range" id="thetaRCtrl" min="-90" max="90" value={currentThetaR} onChange={(e) => { if (isManualControl) setCurrentThetaR(parseFloat(e.target.value)) }} disabled={!isManualControl || currentAnimationType === 'none'} className={`w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer ${(!isManualControl || currentAnimationType === 'none') ? 'opacity-70 cursor-not-allowed accent-gray-500' : 'accent-pink-500'}`} /></div>
+
           <div><label htmlFor="nValCtrl" className="block text-sm font-medium text-gray-300 mb-1">Cruise (n): {nVal.toFixed(0)}</label><input type="range" id="nValCtrl" min="-100" max="100" value={nVal} onChange={(e) => setNVal(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-indigo-500" /></div>
-          
+
           <button onClick={handleReset} className="w-full mt-3 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg shadow-md transition">Reset All</button>
         </aside>
       </div>
