@@ -99,22 +99,26 @@ export class AnimationDataGenerator {
     const pop_lean_max = 32; // Degree pitch angle during pop snap
     const result: number[] = [];
 
-    const snapFrames = Math.floor(this.baseNumFrames * 0.18);   // Pop phase
-    const apexFrames = Math.floor(this.baseNumFrames * 0.42);   // Leveling phase
-    const catchFrames = Math.floor(this.baseNumFrames * 0.20);  // Catch phase
+    // Exact phase boundaries (% of total jump time up to peak height at 50%):
+    // 0% - 12.5%: Ollie Pop Snap (1/4 of the way to peak height at 50%)
+    // 12.5% - 50%: Leveling to Peak (remaining 3/4 of the way to peak height at 50%)
+    // 50% - 100%: Catch & Landing Stomp (held flat through descent)
+    const snapFrames = Math.floor(this.baseNumFrames * 0.125);  // Ollie pop phase (1/4 of ascent)
+    const apexFrames = Math.floor(this.baseNumFrames * 0.375);  // Leveling phase (3/4 of ascent)
+    const catchFrames = Math.floor(this.baseNumFrames * 0.20);   // Catch phase
     const stompFrames = this.baseNumFrames - (snapFrames + apexFrames + catchFrames); // Stomp phase
 
     const dir = isNollie ? -1 : 1;
-    const boneAngle = useBone ? -6 : 0;
+    const boneAngle = useBone ? -4 : 0;
 
-    // 1. Pop / Tail Snap (0% - 18%): Rapid pitch up as tail snaps ground
+    // 1. Ollie Pop Phase (0% - 12.5%): Pitch up as tail snaps ground
     for (let i = 0; i < snapFrames; i++) {
       const t = i / (snapFrames - 1 || 1);
       const angle = dir * pop_lean_max * Math.sin((Math.PI / 2) * t);
       result.push(angle);
     }
 
-    // 2. Leveling / Apex (18% - 60%): Board levels out and bones at max height
+    // 2. Leveling Phase (12.5% - 50%): Board levels out flat right at peak height
     for (let i = 0; i < apexFrames; i++) {
       const t = i / (apexFrames - 1 || 1);
       const startAngle = dir * pop_lean_max;
@@ -124,7 +128,7 @@ export class AnimationDataGenerator {
       result.push(angle);
     }
 
-    // 3. Catch (60% - 80%): Returns flat in mid-air
+    // 3. Catch Phase (50% - 70%): Returns flat in mid-air
     for (let i = 0; i < catchFrames; i++) {
       const t = i / (catchFrames - 1 || 1);
       const startAngle = dir * boneAngle;
@@ -133,7 +137,7 @@ export class AnimationDataGenerator {
       result.push(angle);
     }
 
-    // 4. Stomp & Ride Away (80% - 100%): Flat 0 degrees
+    // 4. Stomp & Ride Away (70% - 100%): Flat 0 degrees
     for (let i = 0; i < stompFrames; i++) {
       result.push(0);
     }
@@ -143,22 +147,30 @@ export class AnimationDataGenerator {
 
   public generateRotationSequence(
     targetAngleDeg: number,
-    isFlipTrick: boolean = true
+    isShuvit: boolean = false
   ): number[] {
-    if (targetAngleDeg === 0 && !isFlipTrick) return [...this.list_of_zeros];
+    if (targetAngleDeg === 0) return [...this.list_of_zeros];
 
-    // Complete trick rotation at ~75% of total animation time (frame ~90 of 120)
-    const catchFrame = Math.floor(this.baseNumFrames * 0.75);
+    // Shuvit rotation starts right at pop (~2% of jump, actively spinning at 12.5% [1/4 of ascent])
+    // Flip rotation starts 1/4 of the way to peak height (12.5%) and combines over remaining 3/4 up to 50%
+    // Both rotations reach 100% completion right at pop peak height (50%)
+    const startRatio = isShuvit ? 0.02 : 0.125;
+    const popStartFrame = Math.floor(this.baseNumFrames * startRatio);
+    const catchFrame = Math.floor(this.baseNumFrames * 0.50); // Completes at 50% (pop peak height)
     const rotationPart: number[] = [];
 
     for (let i = 0; i < catchFrame; i++) {
-      const progress = i / (catchFrame - 1);
-      // Smooth cubic smoothstep easing for flick inertia and deceleration
-      const easedProgress = progress * progress * (3 - 2 * progress);
-      rotationPart.push(targetAngleDeg * easedProgress);
+      if (i < popStartFrame) {
+        rotationPart.push(0);
+      } else {
+        const progress = (i - popStartFrame) / (catchFrame - popStartFrame - 1 || 1);
+        // Smooth sine ease-in-out curve for silky rotation up to peak height
+        const easedProgress = 0.5 * (1 - Math.cos(Math.PI * progress));
+        rotationPart.push(targetAngleDeg * easedProgress);
+      }
     }
 
-    // Hold completed target rotation solid through landing stomp
+    // Hold completed target rotation solid through landing stomp (50% -> 100%)
     const remainingFrames = this.baseNumFrames - catchFrame;
     const landingPart = Array(remainingFrames).fill(targetAngleDeg);
 
@@ -264,9 +276,9 @@ export class AnimationDataGenerator {
       rValues = isImpossible ? this.d_theta_r_ollie_no_bone_values : this.d_theta_r_ollie_values;
     }
 
-    const xValues = xTarget !== 0 ? this.generateRotationSequence(xTarget) : this.list_of_zeros;
-    const yValues = yTarget !== 0 ? this.generateRotationSequence(yTarget) : this.list_of_zeros;
-    const zValues = zTarget !== 0 ? this.generateRotationSequence(zTarget) : this.list_of_zeros;
+    const xValues = xTarget !== 0 ? this.generateRotationSequence(xTarget, false) : this.list_of_zeros;
+    const yValues = yTarget !== 0 ? this.generateRotationSequence(yTarget, false) : this.list_of_zeros;
+    const zValues = zTarget !== 0 ? this.generateRotationSequence(zTarget, true)  : this.list_of_zeros;
 
     const frames: TrickFrameParameters[] = Array.from({ length: this.baseNumFrames }, (_, i) => ({
       dThetaX: xValues[i],

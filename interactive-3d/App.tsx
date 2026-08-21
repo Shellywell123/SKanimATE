@@ -11,10 +11,10 @@ const BASE_ANIMATION_FRAMES = 120; // Default number of frames for generated tri
 
 const App: React.FC = () => {
   // View Controls
-  const [viewRotationX, setViewRotationX] = useState<number>(-15);
-  const [viewRotationY, setViewRotationY] = useState<number>(-15);
-  const [viewRotationZ, setViewRotationZ] = useState<number>(-40);
-  const [zoom, setZoom] = useState<number>(10);
+  const [viewRotationX, setViewRotationX] = useState<number>(-30);
+  const [viewRotationY, setViewRotationY] = useState<number>(120);
+  const [viewRotationZ, setViewRotationZ] = useState<number>(0);
+  const [zoom, setZoom] = useState<number>(4);
   const [translationZ, setTranslationZ] = useState<number>(-150);
 
   // Animation Parameters (can be manually controlled or driven by predefined tricks)
@@ -179,7 +179,7 @@ const App: React.FC = () => {
     setViewRotationX(-25);
     setViewRotationY(-35);
     setViewRotationZ(0);
-    setZoom(8);
+    setZoom(4);
     setTranslationZ(0);
     setNVal(0);
 

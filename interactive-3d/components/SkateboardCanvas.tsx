@@ -1,31 +1,196 @@
 
-import React, { useRef, useEffect, useCallback } from 'react';
-import type { Point3D, SkateboardPartData, BoltData, AnimationType } from '../types';
-import { rotateX, rotateY, rotateZ, ollieMotion, nollieMotion, cruiseMotion } from '../services/transformations';
+import React, { useRef, Suspense, useMemo } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useGLTF, Environment } from '@react-three/drei';
+import * as THREE from 'three';
+import type { AnimationType } from '../types';
 
+// ─── Constants matching transformations.ts ─────────────────────────────────
+const MAX_OLLIE_HEIGHT = 35;
+// In the canvas renderer 1 model-unit ≈ zoom*pixel, zoom default = 10.
+// Three.js world units are arbitrary; we scale the GLB so the board looks
+// similar in screen size.  Tweak SCALE if needed.
+const MODEL_SCALE = 0.028;
+const HEIGHT_SCALE = MAX_OLLIE_HEIGHT * MODEL_SCALE * 10.0; // balanced pop height amplitude
+
+// ─── Props (identical interface to the old canvas component) ───────────────
 interface SkateboardCanvasProps {
-  parts: SkateboardPartData[];
-  bolts: BoltData[];
-  // View transformations
-  viewRotationX: number; // Radians
-  viewRotationY: number; // Radians
-  viewRotationZ: number; // Radians
+  parts?: unknown;          // kept for interface compat; unused
+  bolts?: unknown;          // kept for interface compat; unused
+  viewRotationX: number;    // radians
+  viewRotationY: number;    // radians
+  viewRotationZ: number;    // radians
   zoom: number;
-  translationZ: number; // Vertical screen offset for view
-  // Model animation transformations
+  translationZ: number;
   animationType: AnimationType;
-  dThetaX: number;       // Model rotation X (radians)
-  dThetaY: number;       // Model rotation Y (radians)
-  dThetaZ: number;       // Model rotation Z (radians)
-  thetaH: number;        // Ollie/Nollie height phase (radians)
-  thetaR: number;        // Ollie/Nollie rotation component (radians)
-  nVal: number;          // Cruise motion parameter
-  autoCenterBoard?: boolean; // Motion tracking toggle
+  dThetaX: number;          // radians
+  dThetaY: number;          // radians
+  dThetaZ: number;          // radians
+  thetaH: number;           // radians
+  thetaR: number;           // radians
+  nVal: number;
+  autoCenterBoard?: boolean;
 }
 
+// ─── Node names from the GLB  (user confirmed: bolts, trucks, wheels, board)
+// useGLTF returns nodes keyed by name; we access them individually.
+const GLB_URL = '/skateboard_free_model.glb';
+
+// Pre-warm the loader so the file is cached on first render
+useGLTF.preload(GLB_URL);
+
+// ─── Camera controller – driven by view-rotation props ────────────────────
+interface CameraRigProps {
+  viewRotationX: number;
+  viewRotationY: number;
+  viewRotationZ: number;
+  zoom: number;
+  translationZ: number;
+}
+
+function CameraRig({ viewRotationX, viewRotationY, viewRotationZ, zoom, translationZ }: CameraRigProps) {
+  const { camera } = useThree();
+
+  useFrame(() => {
+    // Base distance derived from zoom (larger zoom = closer camera, default zoom 4 = distance 38)
+    const dist = THREE.MathUtils.lerp(50, 6, (zoom - 1) / 19);
+    // Spherical placement using view rotation angles
+    const phi   = Math.PI / 2 + viewRotationX;  // polar
+    const theta = viewRotationY;                  // azimuthal
+
+    camera.position.set(
+      dist * Math.sin(phi) * Math.sin(theta),
+      dist * Math.cos(phi) + translationZ * MODEL_SCALE,
+      dist * Math.sin(phi) * Math.cos(theta),
+    );
+
+    // Apply Z-roll to camera's up vector
+    camera.up.set(Math.sin(viewRotationZ), Math.cos(viewRotationZ), 0);
+    camera.lookAt(0, 0, 0);
+  });
+
+  return null;
+}
+
+// ─── Scrolling ground grid ─────────────────────────────────────────────────
+function GroundGrid({ nVal }: { nVal: number }) {
+  const groupRef = useRef<THREE.Group>(null!);
+  const GRID_SIZE = 80;
+  const GRID_DIVISIONS = 40;
+
+  useFrame(() => {
+    if (!groupRef.current) return;
+    // Scroll the grid forward opposite to cruise direction
+    const raw = -(nVal * 0.5 * MODEL_SCALE);
+    const cellSize = GRID_SIZE / GRID_DIVISIONS;
+    // Wrap the offset within one cell so the grid tiles seamlessly
+    groupRef.current.position.z = ((raw % cellSize) + cellSize) % cellSize;
+  });
+
+  return (
+    <group ref={groupRef} rotation={[0, 0, 0]} position={[0, -0.25, 0]}>
+      <gridHelper
+        args={[GRID_SIZE, GRID_DIVISIONS, '#111827', '#374151']}
+        rotation={[0, 0, 0]}
+      />
+    </group>
+  );
+}
+
+// ─── The skateboard model itself ──────────────────────────────────────────
+interface SkateboardModelProps {
+  animationType: AnimationType;
+  dThetaX: number;
+  dThetaY: number;
+  dThetaZ: number;
+  thetaH: number;
+  thetaR: number;
+  nVal: number;
+}
+
+function SkateboardModel({
+  animationType,
+  dThetaX, dThetaY, dThetaZ,
+  thetaH, thetaR,
+  nVal,
+}: SkateboardModelProps) {
+  const { scene, nodes } = useGLTF(GLB_URL) as ReturnType<typeof useGLTF> & {
+    nodes: Record<string, THREE.Object3D>;
+  };
+
+  // Clone the scene once so multiple mounts don't share state
+  const clonedScene = useMemo(() => scene.clone(true), [scene]);
+
+  const rootRef   = useRef<THREE.Group>(null!);
+  const wheelAccRef = useRef<number>(0);
+
+  // Resolve wheel objects by name (case-insensitive search)
+  const wheelObjects = useMemo<THREE.Object3D[]>(() => {
+    const wheels: THREE.Object3D[] = [];
+    clonedScene.traverse((obj) => {
+      if (obj.name.toLowerCase().includes('wheel')) {
+        wheels.push(obj);
+      }
+    });
+    // Fall back to any nodes the user named
+    if (wheels.length === 0 && nodes['wheels']) wheels.push(nodes['wheels']);
+    return wheels;
+  }, [clonedScene, nodes]);
+
+  useFrame((_, delta) => {
+    if (!rootRef.current) return;
+
+    // ── Trick rotations (dTheta) ──────────────────────────────────────────
+    // The original canvas uses Z-up coords where Y = board long axis, Z = vertical.
+    // Three.js is Y-up where Z = board long axis, Y = vertical.
+    // Mapping:
+    //   dThetaY (kickflip  – rotation around board's long axis) → rotation.z
+    //   dThetaZ (pop-shuvit – rotation around vertical)          → rotation.y
+    //   dThetaX (ollie pitch – tilt front/back)                  → rotation.x
+    // Euler order 'YXZ': Y (pop-shuvit yaw) is applied first so the board's local long axis turns,
+    // causing Z (-dThetaY flip roll) to rotate natively around the board's moving long axis.
+    rootRef.current.rotation.order = 'YXZ';
+    rootRef.current.rotation.y = dThetaZ;  // 1. pop-shuvit / varial yaw (turns board)
+    rootRef.current.rotation.x = dThetaX;  // 2. ollie lean/pitch
+    rootRef.current.rotation.z = -dThetaY; // 3. kickflip / heelflip roll (along local long axis)
+
+    // ── Ollie / Nollie height & pitch ─────────────────────────────────────
+    // Z-up height (p.z += ...) maps to Three.js Y-up position.y
+    const heightWorld = HEIGHT_SCALE * Math.sin(thetaH);
+    rootRef.current.position.y = heightWorld;
+
+    if (animationType === 'ollie') {
+      rootRef.current.rotation.x += thetaR;   // nose dips on the way up
+    } else if (animationType === 'nollie') {
+      rootRef.current.rotation.x -= thetaR;   // tail dips on the way up
+    }
+
+    // ── Wheel spin (proportional to cruise speed nVal) ────────────────────
+    wheelAccRef.current += delta * nVal * 3.0;
+    for (const wheel of wheelObjects) {
+      wheel.rotation.x = wheelAccRef.current;
+    }
+  });
+
+  return (
+    <group ref={rootRef} scale={MODEL_SCALE}>
+      <primitive object={clonedScene} />
+    </group>
+  );
+}
+
+// ─── Fallback shown while GLB loads ───────────────────────────────────────
+function LoadingFallback() {
+  return (
+    <mesh>
+      <boxGeometry args={[1.8, 0.08, 0.5]} />
+      <meshStandardMaterial color="#3b82f6" transparent opacity={0.5} />
+    </mesh>
+  );
+}
+
+// ─── Root component (public API – same props as the old canvas) ─────────────
 const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
-  parts,
-  bolts,
   viewRotationX,
   viewRotationY,
   viewRotationZ,
@@ -38,264 +203,59 @@ const SkateboardCanvas: React.FC<SkateboardCanvasProps> = ({
   thetaH,
   thetaR,
   nVal,
-  autoCenterBoard = true,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  return (
+    <Canvas
+      camera={{ fov: 45, near: 0.01, far: 500, position: [0, 5, 10] }}
+      style={{ width: '100%', height: '100%' }}
+      gl={{ antialias: true }}
+      aria-label="3D Skateboard Model View"
+      role="img"
+    >
+      {/* Background colour matching original #0071f38c */}
+      <color attach="background" args={['#0071f3']} />
+      <fog attach="fog" args={['#0071f3', 20, 80]} />
 
-  const processPoint = useCallback((
-    rawPoint: Point3D,
-    canvasWidth: number,
-    canvasHeight: number
-  ): { x: number; y: number; depth: number } => {
-    let p = { ...rawPoint };
+      {/* Lighting */}
+      <ambientLight intensity={0.6} />
+      <directionalLight
+        position={[5, 10, 8]}
+        intensity={1.4}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+      />
+      <directionalLight position={[-5, 4, -4]} intensity={0.4} color="#aad4ff" />
+      <pointLight position={[0, 6, 0]} intensity={0.3} color="#ffffff" />
 
-    // 1. Apply model-specific transformations (animation)
-    // Order from Python's customflip: Y, then Z, then X for dTheta rotations
-    if (dThetaY !== 0) p = rotateY(p, dThetaY);
-    if (dThetaZ !== 0) p = rotateZ(p, dThetaZ);
-    if (dThetaX !== 0) p = rotateX(p, dThetaX);
+      {/* Environment for reflections on shiny materials */}
+      <Environment preset="city" />
 
-    if (animationType === 'ollie') {
-      p = ollieMotion(p, thetaH, thetaR);
-    } else if (animationType === 'nollie') {
-      p = nollieMotion(p, thetaH, thetaR);
-    }
-    
-    p = cruiseMotion(p, nVal);
+      {/* Camera driven by view-rotation sliders */}
+      <CameraRig
+        viewRotationX={viewRotationX}
+        viewRotationY={viewRotationY}
+        viewRotationZ={viewRotationZ}
+        zoom={zoom}
+        translationZ={translationZ}
+      />
 
-    // 2. Apply view transformations
-    p = rotateX(p, viewRotationX);
-    p = rotateY(p, viewRotationY);
-    p = rotateZ(p, viewRotationZ);
+      {/* Scrolling ground grid */}
+      <GroundGrid nVal={nVal} />
 
-    // 3. Project to 2D screen coordinates
-    const projectedX = p.x * zoom + canvasWidth / 2;
-    const projectedY = -p.z * zoom + canvasHeight / 2 - translationZ; // -p.z because canvas Y is down, translationZ is screen offset
-    
-    return { x: projectedX, y: projectedY, depth: p.y }; // Use Y of fully transformed point for depth sorting
-  }, [
-    dThetaX, dThetaY, dThetaZ, animationType, thetaH, thetaR, nVal, // Model anim params
-    viewRotationX, viewRotationY, viewRotationZ, zoom, translationZ // View params
-    // Transformation functions (ollieMotion etc.) are stable if defined outside or via useMemo if complex
-  ]);
-
-  const transformViewOnly = useCallback((
-    rawPoint: Point3D,
-    canvasWidth: number,
-    canvasHeight: number
-  ) : { x: number; y: number; depth: number } => {
-    let p = { ...rawPoint };
-    p = rotateX(p, viewRotationX);
-    p = rotateY(p, viewRotationY);
-    p = rotateZ(p, viewRotationZ);
-
-    const projectedX = p.x * zoom + canvasWidth / 2;
-    const projectedY = -p.z * zoom + canvasHeight / 2 - translationZ;
-    return { x: projectedX, y: projectedY, depth: p.y };
-  }, [viewRotationX, viewRotationY, viewRotationZ, zoom, translationZ]);
-
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const { width, height } = canvas.getBoundingClientRect();
-    if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-    }
-    
-    // Clear canvas and fill blue background (#0071f38c)
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#0071f38c';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 1. Calculate board screen centroid for dynamic auto-centering (Motion Tracking)
-    let centerOffsetX = 0;
-    let centerOffsetY = 0;
-
-    if (autoCenterBoard) {
-      let sumX = 0;
-      let sumY = 0;
-      let pointCount = 0;
-
-      parts.forEach(part => {
-        part.grids.forEach(grid => {
-          grid.forEach(row => {
-            row.forEach(rawPoint => {
-              const p = processPoint(rawPoint, canvas.width, canvas.height);
-              sumX += p.x;
-              sumY += p.y;
-              pointCount++;
-            });
-          });
-        });
-      });
-
-      const boardCenterX = pointCount > 0 ? sumX / pointCount : canvas.width / 2;
-      const boardCenterY = pointCount > 0 ? sumY / pointCount : canvas.height / 2;
-
-      centerOffsetX = (canvas.width / 2) - boardCenterX;
-      centerOffsetY = (canvas.height / 2) - boardCenterY;
-    }
-
-    // Ground & Road Lines (Dark Grey Lines)
-    const groundLevelZ = -2; // Slightly below wheel radius to prevent clipping
-    const groundLineWidth = 80;
-    const numGroundLines = 50;
-    
-    const projectedGroundLines: {p1: {x:number, y:number}, p2: {x:number,y:number}, color: string, depth: number, width?: number}[] = [];
-
-    // Longitudinal road lines (parallel to movement axis)
-    const laneOffsets = [-20, -10, 0, 10, 20];
-    laneOffsets.forEach(xOffset => {
-      const p1_model = { x: xOffset, y: -numGroundLines * 2.5 - nVal, z: groundLevelZ };
-      const p2_model = { x: xOffset, y: numGroundLines * 2.5 - nVal, z: groundLevelZ };
-
-      const p1_view = transformViewOnly(p1_model, canvas.width, canvas.height);
-      const p2_view = transformViewOnly(p2_model, canvas.width, canvas.height);
-
-      projectedGroundLines.push({
-        p1: { x: p1_view.x + centerOffsetX, y: p1_view.y + centerOffsetY },
-        p2: { x: p2_view.x + centerOffsetX, y: p2_view.y + centerOffsetY },
-        color: xOffset === 0 ? '#111827' : '#374151',
-        depth: (p1_view.depth + p2_view.depth) / 2,
-        width: xOffset === 0 ? 2 : 1
-      });
-    });
-
-    // Transverse road grid lines
-    for (let i = -numGroundLines; i <= numGroundLines; i++) {
-        const yBase = i * 2.5;
-        const yPos = yBase - nVal; // Ground moves opposite to cruise motion
-
-        const p1_model = { x: -groundLineWidth / 2, y: yPos, z: groundLevelZ };
-        const p2_model = { x:  groundLineWidth / 2, y: yPos, z: groundLevelZ };
-
-        const p1_view = transformViewOnly(p1_model, canvas.width, canvas.height);
-        const p2_view = transformViewOnly(p2_model, canvas.width, canvas.height);
-        
-        let color = '#4b5563'; // Dark grey road line
-        if (i % 4 === 0) {
-          color = '#1f2937'; // Major road line
-        } else if (i % 2 === 0) {
-          color = '#374151'; // Dark grey
-        }
-
-        projectedGroundLines.push({
-            p1: { x: p1_view.x + centerOffsetX, y: p1_view.y + centerOffsetY },
-            p2: { x: p2_view.x + centerOffsetX, y: p2_view.y + centerOffsetY },
-            color: color,
-            depth: (p1_view.depth + p2_view.depth) / 2
-        });
-    }
-    
-    projectedGroundLines.sort((a,b) => a.depth - b.depth);
-
-    projectedGroundLines.forEach(line => {
-        ctx.beginPath();
-        ctx.moveTo(line.p1.x, line.p1.y);
-        ctx.lineTo(line.p2.x, line.p2.y);
-        ctx.strokeStyle = line.color;
-        ctx.lineWidth = Math.max(1, zoom * (line.width ? line.width * 0.15 : 0.15));
-        ctx.stroke();
-    });
-
-    // Skateboard Parts
-    const allProjectedPolygons: { points: { x: number; y: number }[]; avgDepth: number; color: string, wireframe?: boolean }[] = [];
-
-    parts.forEach(part => {
-      part.grids.forEach(grid => {
-        if (grid.length < 2 || grid[0].length < 2) return;
-
-        for (let i = 0; i < grid.length - 1; i++) {
-          for (let j = 0; j < grid[i].length - 1; j++) {
-            const p1_raw = grid[i][j];
-            const p2_raw = grid[i + 1][j];
-            const p3_raw = grid[i + 1][j + 1];
-            const p4_raw = grid[i][j + 1];
-
-            const p1_processed = processPoint(p1_raw, canvas.width, canvas.height);
-            const p2_processed = processPoint(p2_raw, canvas.width, canvas.height);
-            const p3_processed = processPoint(p3_raw, canvas.width, canvas.height);
-            const p4_processed = processPoint(p4_raw, canvas.width, canvas.height);
-            
-            const avgDepth = (p1_processed.depth + p2_processed.depth + p3_processed.depth + p4_processed.depth) / 4;
-            allProjectedPolygons.push({
-              points: [p1_processed, p2_processed, p3_processed, p4_processed].map(p => ({
-                x: p.x + centerOffsetX,
-                y: p.y + centerOffsetY
-              })),
-              avgDepth,
-              color: part.color,
-              wireframe: part.wireframe
-            });
-          }
-        }
-      });
-    });
-
-    allProjectedPolygons.sort((a, b) => a.avgDepth - b.avgDepth);
-
-    allProjectedPolygons.forEach(poly => {
-      ctx.beginPath();
-      ctx.moveTo(poly.points[0].x, poly.points[0].y);
-      for (let k = 1; k < poly.points.length; k++) {
-        ctx.lineTo(poly.points[k].x, poly.points[k].y);
-      }
-      ctx.closePath();
-      
-      if (poly.wireframe) {
-        ctx.strokeStyle = poly.color;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = poly.color;
-        ctx.fill();
-      }
-    });
-
-    // Bolts
-    const projectedBolts: { x: number; y: number; depth: number; color: string; radius: number }[] = [];
-    bolts.forEach(bolt => {
-      const processed = processPoint(bolt.center, canvas.width, canvas.height);
-      projectedBolts.push({
-        ...processed,
-        x: processed.x + centerOffsetX,
-        y: processed.y + centerOffsetY,
-        color: bolt.color,
-        radius: bolt.radius * zoom * 0.2
-      });
-    });
-
-    projectedBolts.sort((a,b) => a.depth - b.depth);
-
-    projectedBolts.forEach(bolt => {
-        ctx.beginPath();
-        ctx.arc(bolt.x, bolt.y, Math.max(1, bolt.radius), 0, 2 * Math.PI);
-        ctx.fillStyle = bolt.color;
-        ctx.fill();
-    });
-
-  }, [parts, bolts, processPoint, transformViewOnly, nVal]); // Dependencies updated
-
-  useEffect(() => {
-    draw();
-  }, [draw]); // draw depends on all relevant props now
-
-   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const resizeObserver = new ResizeObserver(() => {
-      draw();
-    });
-    resizeObserver.observe(canvas);
-    return () => resizeObserver.disconnect();
-  }, [draw]);
-
-  return <canvas ref={canvasRef} className="w-full h-full" aria-label="3D Skateboard Model View" role="img" />;
+      {/* GLB Skateboard */}
+      <Suspense fallback={<LoadingFallback />}>
+        <SkateboardModel
+          animationType={animationType}
+          dThetaX={dThetaX}
+          dThetaY={dThetaY}
+          dThetaZ={dThetaZ}
+          thetaH={thetaH}
+          thetaR={thetaR}
+          nVal={nVal}
+        />
+      </Suspense>
+    </Canvas>
+  );
 };
 
 export default SkateboardCanvas;
