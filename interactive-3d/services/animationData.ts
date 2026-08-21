@@ -96,39 +96,49 @@ export class AnimationDataGenerator {
   }
 
   private calculate_d_theta_r(isNollie: boolean, useBone: boolean): number[] {
-    const pop_lean_max = 45;
-    const bone_angle_deg = 0;
-    const peak_frame = Math.floor(0.5 * this.baseNumFrames);
-    const stomp_duration = this.baseNumFrames - peak_frame;
-
+    const pop_lean_max = 32; // Degree pitch angle during pop snap
     const result: number[] = [];
-    const current_bone_angle_deg = useBone ? bone_angle_deg : 0;
 
-    const bone_scale_factor_rad = useBone
-      ? degreesToRadians((bone_angle_deg / pop_lean_max) * 90)
-      : 0;
+    const snapFrames = Math.floor(this.baseNumFrames * 0.18);   // Pop phase
+    const apexFrames = Math.floor(this.baseNumFrames * 0.42);   // Leveling phase
+    const catchFrames = Math.floor(this.baseNumFrames * 0.20);  // Catch phase
+    const stompFrames = this.baseNumFrames - (snapFrames + apexFrames + catchFrames); // Stomp phase
 
-    const current_board_angle1_phase = linspace(
-      0,
-      Math.PI + (isNollie ? -bone_scale_factor_rad : bone_scale_factor_rad),
-      peak_frame
-    );
+    const dir = isNollie ? -1 : 1;
+    const boneAngle = useBone ? -6 : 0;
 
-    for (let i = 0; i < peak_frame; i++) {
-      result.push(
-        isNollie
-          ? -1 * pop_lean_max * Math.sin(current_board_angle1_phase[i])
-          : pop_lean_max * Math.sin(current_board_angle1_phase[i])
-      );
+    // 1. Pop / Tail Snap (0% - 18%): Rapid pitch up as tail snaps ground
+    for (let i = 0; i < snapFrames; i++) {
+      const t = i / (snapFrames - 1 || 1);
+      const angle = dir * pop_lean_max * Math.sin((Math.PI / 2) * t);
+      result.push(angle);
     }
 
-    const stomp_phase_angles = linspace(0, Math.PI / 2, stomp_duration);
-    for (let i = 0; i < stomp_duration; i++) {
-      const val = current_bone_angle_deg * Math.cos(stomp_phase_angles[i]);
-      result.push(useBone ? val : 0);
+    // 2. Leveling / Apex (18% - 60%): Board levels out and bones at max height
+    for (let i = 0; i < apexFrames; i++) {
+      const t = i / (apexFrames - 1 || 1);
+      const startAngle = dir * pop_lean_max;
+      const endAngle = dir * boneAngle;
+      const ease = 0.5 * (1 - Math.cos(Math.PI * t));
+      const angle = startAngle + (endAngle - startAngle) * ease;
+      result.push(angle);
     }
 
-    return isNollie ? result.map((v) => -v) : result;
+    // 3. Catch (60% - 80%): Returns flat in mid-air
+    for (let i = 0; i < catchFrames; i++) {
+      const t = i / (catchFrames - 1 || 1);
+      const startAngle = dir * boneAngle;
+      const ease = t * t * (3 - 2 * t);
+      const angle = startAngle * (1 - ease);
+      result.push(angle);
+    }
+
+    // 4. Stomp & Ride Away (80% - 100%): Flat 0 degrees
+    for (let i = 0; i < stompFrames; i++) {
+      result.push(0);
+    }
+
+    return result;
   }
 
   public generateRotationSequence(
@@ -137,11 +147,20 @@ export class AnimationDataGenerator {
   ): number[] {
     if (targetAngleDeg === 0 && !isFlipTrick) return [...this.list_of_zeros];
 
-    const frame_of_catch = Math.floor((this.baseNumFrames * Math.PI) / 10);
-    const rotationPart = linspace(0, targetAngleDeg, frame_of_catch);
+    // Complete trick rotation at ~75% of total animation time (frame ~90 of 120)
+    const catchFrame = Math.floor(this.baseNumFrames * 0.75);
+    const rotationPart: number[] = [];
 
-    const remainingFrames = this.baseNumFrames - frame_of_catch;
-    const landingPart = Array(remainingFrames).fill(0);
+    for (let i = 0; i < catchFrame; i++) {
+      const progress = i / (catchFrame - 1);
+      // Smooth cubic smoothstep easing for flick inertia and deceleration
+      const easedProgress = progress * progress * (3 - 2 * progress);
+      rotationPart.push(targetAngleDeg * easedProgress);
+    }
+
+    // Hold completed target rotation solid through landing stomp
+    const remainingFrames = this.baseNumFrames - catchFrame;
+    const landingPart = Array(remainingFrames).fill(targetAngleDeg);
 
     return [...rotationPart, ...landingPart];
   }
@@ -322,8 +341,7 @@ export class AnimationDataGenerator {
         genName: jsonEntry.name,
       };
 
-      const customFrames = jsonEntry.frames ? (jsonEntry.frames as TrickFrameParameters[]) : undefined;
-      const predefinedTrick = this.generateTrickFromComponents(formattedName, components, customFrames);
+      const predefinedTrick = this.generateTrickFromComponents(formattedName, components);
 
       trickMap.set(formattedName, predefinedTrick);
     }
