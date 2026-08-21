@@ -1,11 +1,13 @@
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import SkateboardCanvas from './components/SkateboardCanvas';
+import { TrickBuilderForm } from './components/TrickBuilderForm';
 import { SkateboardGeometry } from './services/skateboardGeometry';
 import { AnimationDataGenerator } from './services/animationData';
-import type { SkateboardPartData, BoltData, AnimationType, PredefinedTrick, TrickFrameParameters } from './types';
+import type { SkateboardPartData, BoltData, AnimationType, TrickFrameParameters, TrickComponents, PredefinedTrick } from './types';
+import { Pop } from './types';
 
-const BASE_ANIMATION_FRAMES = 60; // Default number of frames for generated trick data
+const BASE_ANIMATION_FRAMES = 120; // Default number of frames for generated trick data
 
 const App: React.FC = () => {
   // View Controls
@@ -26,19 +28,51 @@ const App: React.FC = () => {
 
   // Predefined Trick Animation State
   const animationInstance = useMemo(() => new AnimationDataGenerator(BASE_ANIMATION_FRAMES), []);
-  const [selectedTrickName, setSelectedTrickName] = useState<string>("Manual Control");
+  const [selectionMode, setSelectionMode] = useState<'preset' | 'builder'>('preset');
+  const [selectedTrickName, setSelectedTrickName] = useState<string>("Kickflip");
+  const [customTrickData, setCustomTrickData] = useState<PredefinedTrick | null>(null);
   const [currentFrame, setCurrentFrame] = useState<number>(0);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [animationSpeed, setAnimationSpeed] = useState<number>(30); // FPS for animation playback
-  const [loopAnimation, setLoopAnimation] = useState<boolean>(false);
+  const [loopAnimation, setLoopAnimation] = useState<boolean>(true);
   
   const requestRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
 
   const selectedTrickData = useMemo(() => {
     if (selectedTrickName === "Manual Control") return null;
+    if (customTrickData && customTrickData.name === selectedTrickName) return customTrickData;
     return animationInstance.tricks.find(t => t.name === selectedTrickName) || null;
-  }, [selectedTrickName, animationInstance]); // Changed dependency
+  }, [selectedTrickName, animationInstance, customTrickData]);
+
+  const handleBuildCustomTrick = useCallback((components: TrickComponents) => {
+    const parts: string[] = [];
+    if (components.stance && components.stance !== 'NORMAL') parts.push(components.stance);
+    if (components.boardDirection) parts.push(components.boardDirection);
+    if (components.boardRotation) parts.push(components.boardRotation.replace('_', ''));
+    if (components.flipCount) parts.push(components.flipCount);
+    if (components.flip) parts.push(components.flip);
+    if (components.pop === Pop.POP_SHUV_IT && !components.flip) parts.push("Pop Shuvit");
+    if (parts.length === 0) parts.push("Custom Trick");
+
+    const name = `Custom: ${parts.join(" ")}`;
+    const newTrick = animationInstance.generateTrickFromComponents(name, components);
+
+    setCustomTrickData(newTrick);
+    setSelectedTrickName(newTrick.name);
+    setCurrentFrame(0);
+    setIsPlaying(true);
+
+    if (newTrick.frames.length > 0) {
+      const f0 = newTrick.frames[0];
+      setCurrentDThetaX(f0.dThetaX);
+      setCurrentDThetaY(f0.dThetaY);
+      setCurrentDThetaZ(f0.dThetaZ);
+      setCurrentThetaH(f0.thetaH);
+      setCurrentThetaR(f0.thetaR);
+      setCurrentAnimationType(newTrick.baseAnimationType);
+    }
+  }, [animationInstance]);
 
   const geometry = useMemo(() => new SkateboardGeometry(), []);
   const boardParts: SkateboardPartData[] = useMemo(() => geometry.generateBoard(), [geometry]);
@@ -126,7 +160,7 @@ const App: React.FC = () => {
 
   // Handle trick selection
   useEffect(() => {
-    setIsPlaying(false); // Stop animation when trick changes
+    // setIsPlaying(true); // Stop animation when trick changes
     if (selectedTrickData) {
       setCurrentFrame(0);
       const firstFrameParams = selectedTrickData.frames[0];
@@ -198,15 +232,64 @@ const App: React.FC = () => {
           <div><label htmlFor="zoom" className="block text-sm font-medium text-gray-300 mb-1">Zoom: {zoom.toFixed(1)}x</label><input type="range" id="zoom" min="1" max="30" step="0.5" value={zoom} onChange={(e) => setZoom(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Zoom"/></div>
           <div><label htmlFor="translationZ" className="block text-sm font-medium text-gray-300 mb-1">Vertical Pos: {translationZ.toFixed(0)}</label><input type="range" id="translationZ" min="-150" max="150" step="1" value={translationZ} onChange={(e) => setTranslationZ(parseFloat(e.target.value))} className="w-full h-2 bg-gray-600 rounded-lg उपस्थिति-none cursor-pointer accent-sky-500" aria-label="Vertical Position"/></div>
 
-          <h2 className="text-lg font-semibold text-teal-400 border-b border-gray-700 pb-2 pt-2">Animation Controls</h2>
-          <div>
-            <label htmlFor="selectedTrick" className="block text-sm font-medium text-gray-300 mb-1">Select Trick:</label>
-            <select id="selectedTrick" value={selectedTrickName} onChange={(e) => setSelectedTrickName(e.target.value)} className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-white">
-              <option value="Manual Control">Manual Control</option>
-              {animationInstance.tricks.map(trick => <option key={trick.name} value={trick.name}>{trick.name}</option>)}
-            </select>
+          <h2 className="text-lg font-semibold text-teal-400 border-b border-gray-700 pb-2 pt-2 flex items-center justify-between">
+            <span>Animation Controls</span>
+          </h2>
+
+          <div className="flex bg-gray-900/60 p-1 rounded-lg border border-gray-700">
+            <button
+              onClick={() => setSelectionMode('preset')}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition ${selectionMode === 'preset' ? 'bg-teal-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}
+            >
+              Select Preset
+            </button>
+            <button
+              onClick={() => setSelectionMode('builder')}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition ${selectionMode === 'builder' ? 'bg-teal-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}
+            >
+              Trick Builder
+            </button>
           </div>
-          
+
+          {selectionMode === 'preset' ? (
+            <>
+              <div>
+                <label htmlFor="selectedTrick" className="block text-sm font-medium text-gray-300 mb-1">Select Trick:</label>
+                <select id="selectedTrick" value={selectedTrickName} onChange={(e) => setSelectedTrickName(e.target.value)} className="w-full p-2 bg-gray-700 border border-gray-600 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-white">
+                  <option value="Manual Control">Manual Control</option>
+                  {customTrickData && <option value={customTrickData.name}>{customTrickData.name}</option>}
+                  {animationInstance.tricks.map(trick => <option key={trick.name} value={trick.name}>{trick.name}</option>)}
+                </select>
+              </div>
+
+              {selectedTrickData?.components && (
+                <div className="bg-gray-900/80 p-3 rounded-lg border border-gray-700 space-y-1.5 text-xs">
+                  <div className="text-xs font-semibold text-teal-300 uppercase tracking-wider mb-1">Active Components</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="px-2 py-0.5 rounded bg-sky-900/70 text-sky-200 border border-sky-700">
+                      Stance: {selectedTrickData.components.stance || "NORMAL"}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-indigo-900/70 text-indigo-200 border border-indigo-700">
+                      Pop: {selectedTrickData.components.pop || "OLLIE"}
+                    </span>
+                    {selectedTrickData.components.flip && (
+                      <span className="px-2 py-0.5 rounded bg-purple-900/70 text-purple-200 border border-purple-700">
+                        Flip: {selectedTrickData.components.flip}{selectedTrickData.components.flipCount ? ` (${selectedTrickData.components.flipCount})` : ''}
+                      </span>
+                    )}
+                    {(selectedTrickData.components.boardDirection || selectedTrickData.components.boardRotation) && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-700">
+                        Shuvit: {selectedTrickData.components.boardDirection || ''} {selectedTrickData.components.boardRotation || '180°'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <TrickBuilderForm onBuildTrick={handleBuildCustomTrick} />
+          )}
+
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button onClick={() => setIsPlaying(!isPlaying)} disabled={selectedTrickName === "Manual Control"} className={`w-full px-3 py-1.5 text-sm font-semibold rounded-md shadow-sm transition ${selectedTrickName === "Manual Control" ? 'bg-gray-500 cursor-not-allowed' : isPlaying ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-green-500 hover:bg-green-600'} text-white`}>{isPlaying ? 'Pause' : 'Play'}</button>
             <button onClick={() => { setIsPlaying(false); setCurrentFrame(0); if(selectedTrickData) { updateAnimationParameters(selectedTrickData.frames[0], selectedTrickData.baseAnimationType);}}} disabled={selectedTrickName === "Manual Control"} className={`w-full px-3 py-1.5 text-sm font-semibold rounded-md shadow-sm transition ${selectedTrickName === "Manual Control" ? 'bg-gray-500 cursor-not-allowed' : 'bg-red-500 hover:bg-red-600'} text-white`}>Stop</button>
