@@ -1,0 +1,1305 @@
+ [
+  {
+    "name": "ollie",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "OLLIE",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "OLLIE",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "OLLIE",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "OLLIE",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "OLLIE",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "OLLIE",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": null,
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "bs pop shuv-it",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "bs 360 pop shuv-it",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie bs 360 pop shuv-it",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "fs 360 pop shuv-it",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie fs 360 pop shuv-it",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "impossible",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "frames": [
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 0,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 21.176470588235293,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 3.0508474576271185,
+        "thetaR": 4.865355829077379
+      },
+      {
+        "dThetaX": 42.35294117647059,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 6.101694915254237,
+        "thetaR": 9.673669809496083
+      },
+      {
+        "dThetaX": 63.529411764705884,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 9.152542372881356,
+        "thetaR": 14.3685688561191
+      },
+      {
+        "dThetaX": 84.70588235294117,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 12.203389830508474,
+        "thetaR": 18.895009570211908
+      },
+      {
+        "dThetaX": 105.88235294117646,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 15.254237288135592,
+        "thetaR": 23.19992357296598
+      },
+      {
+        "dThetaX": 127.05882352941177,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 18.305084745762713,
+        "thetaR": 27.23283968371943
+      },
+      {
+        "dThetaX": 148.23529411764704,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 21.35593220338983,
+        "thetaR": 30.94647564840405
+      },
+      {
+        "dThetaX": 169.41176470588235,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 24.406779661016948,
+        "thetaR": 34.29729248074364
+      },
+      {
+        "dThetaX": 190.58823529411765,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 27.457627118644066,
+        "thetaR": 37.24600491706008
+      },
+      {
+        "dThetaX": 211.76470588235293,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 30.508474576271183,
+        "thetaR": 39.75804200007103
+      },
+      {
+        "dThetaX": 232.94117647058823,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 33.559322033898304,
+        "thetaR": 41.803952391755615
+      },
+      {
+        "dThetaX": 254.11764705882354,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 36.610169491525426,
+        "thetaR": 43.35974966336504
+      },
+      {
+        "dThetaX": 275.29411764705884,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 39.66101694915254,
+        "thetaR": 44.40719351436868
+      },
+      {
+        "dThetaX": 296.4705882352941,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 42.71186440677966,
+        "thetaR": 44.93400362330057
+      },
+      {
+        "dThetaX": 317.6470588235294,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 45.762711864406775,
+        "thetaR": 44.93400362330057
+      },
+      {
+        "dThetaX": 338.8235294117647,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 48.813559322033896,
+        "thetaR": 44.40719351436868
+      },
+      {
+        "dThetaX": 360,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 51.86440677966102,
+        "thetaR": 43.35974966336503
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 54.91525423728813,
+        "thetaR": 41.803952391755615
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 57.96610169491525,
+        "thetaR": 39.75804200007103
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 61.01694915254237,
+        "thetaR": 37.24600491706008
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 64.0677966101695,
+        "thetaR": 34.29729248074364
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 67.11864406779661,
+        "thetaR": 30.94647564840405
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 70.16949152542372,
+        "thetaR": 27.23283968371943
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 73.22033898305085,
+        "thetaR": 23.19992357296597
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 76.27118644067797,
+        "thetaR": 18.8950095702119
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 79.32203389830508,
+        "thetaR": 14.36856885611909
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 82.3728813559322,
+        "thetaR": 9.673669809496092
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 85.42372881355932,
+        "thetaR": 4.865355829077386
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 88.47457627118644,
+        "thetaR": 5.5109105961630896e-15
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 91.52542372881355,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 94.57627118644068,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 97.62711864406779,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 100.6779661016949,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 103.72881355932203,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 106.77966101694915,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 109.83050847457626,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 112.88135593220339,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 115.9322033898305,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 118.98305084745762,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 122.03389830508473,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 125.08474576271186,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 128.135593220339,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 131.1864406779661,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 134.23728813559322,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 137.28813559322035,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 140.33898305084745,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 143.38983050847457,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 146.4406779661017,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 149.4915254237288,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 152.54237288135593,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 155.59322033898303,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 158.64406779661016,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 161.6949152542373,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 164.7457627118644,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 167.79661016949152,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 170.84745762711864,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 173.89830508474574,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 176.94915254237287,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 180,
+        "thetaR": 0
+      }
+    ],
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie impossible",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "impossible",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "impossible",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": null,
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "360 kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie 360 kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "360 heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie 360 heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": "_360",
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "hardflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "frames": [
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 0,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -21.176470588235293,
+        "dThetaZ": 10.588235294117647,
+        "thetaH": 3.0508474576271185,
+        "thetaR": 4.865355829077379
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -42.35294117647059,
+        "dThetaZ": 21.176470588235293,
+        "thetaH": 6.101694915254237,
+        "thetaR": 9.673669809496083
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -63.529411764705884,
+        "dThetaZ": 31.764705882352942,
+        "thetaH": 9.152542372881356,
+        "thetaR": 14.3685688561191
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -84.70588235294117,
+        "dThetaZ": 42.35294117647059,
+        "thetaH": 12.203389830508474,
+        "thetaR": 18.895009570211908
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -105.88235294117646,
+        "dThetaZ": 52.94117647058823,
+        "thetaH": 15.254237288135592,
+        "thetaR": 23.19992357296598
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -127.05882352941177,
+        "dThetaZ": 63.529411764705884,
+        "thetaH": 18.305084745762713,
+        "thetaR": 27.23283968371943
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -148.23529411764704,
+        "dThetaZ": 74.11764705882352,
+        "thetaH": 21.35593220338983,
+        "thetaR": 30.94647564840405
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -169.41176470588235,
+        "dThetaZ": 84.70588235294117,
+        "thetaH": 24.406779661016948,
+        "thetaR": 34.29729248074364
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -190.58823529411765,
+        "dThetaZ": 95.29411764705883,
+        "thetaH": 27.457627118644066,
+        "thetaR": 37.24600491706008
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -211.76470588235293,
+        "dThetaZ": 105.88235294117646,
+        "thetaH": 30.508474576271183,
+        "thetaR": 39.75804200007103
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -232.94117647058823,
+        "dThetaZ": 116.47058823529412,
+        "thetaH": 33.559322033898304,
+        "thetaR": 41.803952391755615
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -254.11764705882354,
+        "dThetaZ": 127.05882352941177,
+        "thetaH": 36.610169491525426,
+        "thetaR": 43.35974966336504
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -275.29411764705884,
+        "dThetaZ": 137.64705882352942,
+        "thetaH": 39.66101694915254,
+        "thetaR": 44.40719351436868
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -296.4705882352941,
+        "dThetaZ": 148.23529411764704,
+        "thetaH": 42.71186440677966,
+        "thetaR": 44.93400362330057
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -317.6470588235294,
+        "dThetaZ": 158.8235294117647,
+        "thetaH": 45.762711864406775,
+        "thetaR": 44.93400362330057
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -338.8235294117647,
+        "dThetaZ": 169.41176470588235,
+        "thetaH": 48.813559322033896,
+        "thetaR": 44.40719351436868
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": -360,
+        "dThetaZ": 180,
+        "thetaH": 51.86440677966102,
+        "thetaR": 43.35974966336503
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 54.91525423728813,
+        "thetaR": 41.803952391755615
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 57.96610169491525,
+        "thetaR": 39.75804200007103
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 61.01694915254237,
+        "thetaR": 37.24600491706008
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 64.0677966101695,
+        "thetaR": 34.29729248074364
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 67.11864406779661,
+        "thetaR": 30.94647564840405
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 70.16949152542372,
+        "thetaR": 27.23283968371943
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 73.22033898305085,
+        "thetaR": 23.19992357296597
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 76.27118644067797,
+        "thetaR": 18.8950095702119
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 79.32203389830508,
+        "thetaR": 14.36856885611909
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 82.3728813559322,
+        "thetaR": 9.673669809496092
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 85.42372881355932,
+        "thetaR": 4.865355829077386
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 88.47457627118644,
+        "thetaR": 5.5109105961630896e-15
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 91.52542372881355,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 94.57627118644068,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 97.62711864406779,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 100.6779661016949,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 103.72881355932203,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 106.77966101694915,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 109.83050847457626,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 112.88135593220339,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 115.9322033898305,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 118.98305084745762,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 122.03389830508473,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 125.08474576271186,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 128.135593220339,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 131.1864406779661,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 134.23728813559322,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 137.28813559322035,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 140.33898305084745,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 143.38983050847457,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 146.4406779661017,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 149.4915254237288,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 152.54237288135593,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 155.59322033898303,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 158.64406779661016,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 161.6949152542373,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 164.7457627118644,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 167.79661016949152,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 170.84745762711864,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 173.89830508474574,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 176.94915254237287,
+        "thetaR": 0
+      },
+      {
+        "dThetaX": 0,
+        "dThetaY": 0,
+        "dThetaZ": 0,
+        "thetaH": 180,
+        "thetaR": 0
+      }
+    ],
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie hardflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "inward heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie inward heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "varial heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie varial heelflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "HEELFLIP",
+      "flipCount": null,
+      "boardDirection": "FS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "varial kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "ollie",
+    "components": {
+      "stance": "NORMAL",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  },
+  {
+    "name": "nollie varial kickflip",
+    "totalFrames": 60,
+    "baseAnimationType": "nollie",
+    "components": {
+      "stance": "NOLLIE",
+      "pop": "POP_SHUV_IT",
+      "flip": "KICKFLIP",
+      "flipCount": null,
+      "boardDirection": "BS",
+      "boardRotation": null,
+      "bodyRotation": null,
+      "bodyDirection": null,
+      "genName": null,
+      "manual": false
+    }
+  }
+]
